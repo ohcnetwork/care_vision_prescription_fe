@@ -22,7 +22,7 @@ export default function PrescriptionDetailsInput({
   disabled,
   question,
 }: GroupInputProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const id = useId();
   const locked = disabled || question.read_only;
   return (
@@ -36,6 +36,11 @@ export default function PrescriptionDetailsInput({
           date instanceof Date && Number.isFinite(date.getTime())
             ? `${localDate(date)}T${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`
             : "";
+        // A saved response holds the date as an ISO string, not a Date.
+        const written =
+          key === "dateWritten" && date
+            ? new Date(date as string | Date)
+            : undefined;
         const readOnly = locked || field.disabled;
         const error = field.errors[0]?.msg ?? field.errors[0]?.error;
         const change = (next: string) =>
@@ -51,7 +56,12 @@ export default function PrescriptionDetailsInput({
                   ? STATUSES.includes(value as (typeof STATUSES)[number])
                     ? t(value as (typeof STATUSES)[number])
                     : value
-                  : value || t("not_recorded")}
+                  : written && Number.isFinite(written.getTime())
+                    ? written.toLocaleString(i18n.resolvedLanguage, {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })
+                    : value || t("not_recorded")}
               </p>
             ) : key === "status" ? (
               <Select
