@@ -1,73 +1,49 @@
-# Vision Prescription
+# CARE Vision Prescription
 
-See [SCHEMA.md](SCHEMA.md) for saved fields, validation rules, and submission examples.
+Write spectacle and contact lens prescriptions in CARE the way you would on an optometry pad. CARE Vision Prescription adds a prescription section to CARE questionnaires, laid out by eye and lens type, with checks that catch common entry mistakes. The prescription is saved with the patient's encounter.
 
-A CARE registered question group for collecting spectacle and contact lens information with custom optical tables and value dials.
+![Writing a spectacle prescription for both eyes in a CARE form](https://raw.githubusercontent.com/ohcnetwork/care_vision_prescription_fe/care-3.1/docs/screenshots/spectacles.png)
 
-The schema follows [FHIR R4 VisionPrescription](https://hl7.org/fhir/R4/visionprescription.html). Add these two groups under **Group** in the questionnaire studio:
+## What you can do
 
-- **Vision prescription details** (`care_vision_prescription_fe.prescription_details`): non-repeating status choice and authorization `dateWritten` datetime.
-- **Vision lens specifications** (`care_vision_prescription_fe.vision_prescription`): repeating `lensSpecification` rows with required product (`lens` / `contact`) and eye (`right` / `left`) choices.
+- **Prescribe spectacles and contact lenses together**, for the right eye (OD) and the left eye (OS). Fill in only the eyes and lens types you are prescribing.
+- **Enter the standard values:** sphere or power, cylinder, axis and add, plus horizontal and vertical prism with their base direction.
+- **See each lens at a glance.** Beside each eye, the prescription is written out in the usual notation. A small dial draws the cylinder axis, and the equivalent prescription in the other cylinder form is shown.
+- **Save typing.** **Copy right to left** fills the left eye from the right. **Transpose cylinder** converts between plus and minus cylinder.
+- **Specify contact lens fit:** back curve, diameter, wear duration, colour and brand.
+- **Add a note to any lens**, such as the lens design or coatings.
+- **Record the prescription status** (Draft, Active, Cancelled or Entered in error) and the date it was written.
 
-## CARE compatibility
+![Contact lens powers, fitting details and lens notes](https://raw.githubusercontent.com/ohcnetwork/care_vision_prescription_fe/care-3.1/docs/screenshots/contact-lenses.png)
 
-| Branch     | CARE versions |
-| ---------- | ------------- |
-| `care-3.1` | 3.1 and later |
+## Checks before saving
 
-This plugin follows CARE's [compatibility-branch model](https://openhealthcarenetwork.atlassian.net/wiki/spaces/CareEngineering/pages/19038441/Care+Versioning#Care-Plugin-Versioning). A `care-X.Y` branch names the lowest CARE version it supports, and stays current until a CARE release changes the plugin interface and a new `care-X.Z` branch starts. Releases within a branch use semantic versioning and immutable tags. Deploy the newest branch that does not exceed your CARE version.
+CARE checks the prescription before the form is saved, and points to the field that needs attention:
 
-## Recorded fields
+- Values must follow the usual optical steps.
+- A cylinder needs an axis, and an axis needs a cylinder.
+- Prism amounts need a base direction.
+- Each eye can have only one spectacle lens and one contact lens.
+- The date written cannot be in the future.
 
-Each lens row uses the same 18 child questions: product, eye, sphere, cylinder, axis, add, power, backCurve, diameter, prism amount/base for each plane, wear duration/unit, color, brand, and note. This replaces the previous 47 product/eye-specific child questions. A table cell creates a row when first answered, updates the matching product/eye row, and removes it when its last value is cleared. Zero is an answered plano value.
+A blank field means "not prescribed", not zero. Enter `0` for a plano value.
 
-Lens rows submit through CARE's ordinary repeating-group `sub_results`; no prescription JSON blob is stored. `product` maps to a CodeableConcept using the example vision product code system, `eye` and prism bases use FHIR codes, duration maps to a UCUM quantity, and each row's text note maps to a lens Annotation. Status and authorization date remain separate from the lens rows.
+## In the patient's record
 
-The editor supports one lens per product/eye, one prism per horizontal/vertical plane and one note per lens. CARE registered groups currently disallow nested repeating groups, so the prism array is represented by two amount/base pairs. A full FHIR resource would additionally require verified patient/prescriber references and creation metadata; this plugin collects questionnaire answers and does not manufacture those references or submit a FHIR resource. Partial numeric/prism input remains a draft value, not a validated FHIR resource.
+After you save the form, the prescription appears in the encounter's **Responses** as clear tables for spectacles and contact lenses, with any lens notes. It also prints with the rest of the form.
 
-CARE owns ordinary-answer validation, drafts, submission, encounter association, response authorship, history and printing. Both groups register submission validators: lens rows reuse the optical checks for numeric steps, axis/cylinder pairs, prisms, contact fields and duplicate product/eye pairs; prescription details check status and valid, non-future calendar dates. These callbacks return errors for the saved child questions and row paths without requiring the legacy prescription envelope. Optical hints and transpose/copy controls remain available. Missing/protected child bindings make the visualization read-only; hidden values are excluded. Duplicate or unknown row identities display an invalid-answer message rather than choosing one silently.
+![The saved prescription in the encounter's Responses tab](https://raw.githubusercontent.com/ohcnetwork/care_vision_prescription_fe/care-3.1/docs/screenshots/saved-record.png)
 
-## Existing questionnaires
+## Getting started
 
-Use the studio's explicit schema repair to switch an existing non-repeating registered group to lens rows, then add the prescription details group. Repair is for future collection; it does not migrate historical answers. Historical non-repeating responses use CARE's ordinary child-answer fallback so their saved values remain readable.
+CARE Vision Prescription needs CARE 3.1 or later.
 
-Older `type: "structured"` JSON prescriptions are not automatically migrated. Preserve those records and use new registered groups for future collection.
+1. A CARE administrator installs **CARE Vision Prescription** from the Apps page.
+2. Whoever builds your forms opens a questionnaire in the questionnaire editor and adds two questions of type **Group**: **Vision prescription details** (status and date) and **Vision lens specifications** (the lens tables).
+3. Clinicians fill the form from the patient's encounter as usual.
 
-## Development
+The prescription is stored as ordinary CARE questionnaire answers, following the structure of the HL7 FHIR VisionPrescription standard. No extra server setup is needed.
 
-From this directory:
+---
 
-```sh
-npm ci
-npm test
-npm run typecheck
-npm run lint
-npm run build
-npm run guard
-```
-
-Place the repository as a real directory at `care_fe/apps/care_vision_prescription_fe`. Start the host with `portless`, or `npm run dev` when portless is unavailable. The host auto-discovers `src/manifest.tsx` and supplies HMR and locale assets.
-
-`npm run dev` in this directory opens the isolated preview at port 4178. It uses local group bindings and makes no clinical API calls. Outside CARE nothing declares the CareUI tokens, so `src/style/preview.css` declares a copy of CARE's for the preview only; the production build never includes it.
-
-For a federated remote, run `npm run build` followed by `npm run preview`. The entry is `http://localhost:4178/assets/remoteEntry.js`. Enable it through the host's local configuration with slug `care_vision_prescription_fe`, or `REACT_ENABLED_APPS=ohcnetwork/care_vision_prescription_fe@localhost:4178/assets/remoteEntry.js`. In-tree discovery does not enable a production build.
-
-The remote uses Vite 6 and shared React/i18n packages. Its production graph excludes the standalone preview. English translations live in `public/locale/en.json`.
-
-## Styling
-
-The plugin uses CARE's own UI components and design tokens, so it matches the surrounding page and follows CARE's theme (dark mode, colour-vision and high-contrast modes, and any deployment palette).
-
-- `src/components/ui/` holds copies of the CareUI components shipped in `care_fe/src/components/ui/`, made with care_fe's `npm run clone-component -- @/components/ui/<name> care_vision_prescription_fe`. Do not edit them, except where marked as a plugin adaptation: portalled popups mount in the plug root (`src/lib/plug-root.ts`) so the scoped stylesheet still reaches them. Re-clone with `--force` to pick up CARE updates.
-- `src/style/careui.css` maps Tailwind utilities to CARE's tokens as a reference only (`bg-primary` → `var(--primary)`); it declares no token of its own. Copy its blocks again from `care_fe/src/style/careui.css` when CARE's theme changes.
-- The production stylesheet is scoped to `.care-vision-prescription-fe` so its utilities cannot restyle CARE. `npm run guard` checks the build: every rule is scoped, no CareUI token is redeclared, and no chunk calls hooks on a bundled React.
-
-## Integration checks
-
-The backend flow in `tests/vision-prescription.spec.ts` creates a test group, fills ordinary child values, restores a draft, checks saved repeating rows, and opens readback/print. It requires a running local backend, a local host, and `CARE_URL`, `CARE_USERNAME`, `CARE_PASSWORD` (plus a suitable local test facility). Set `CARE_LOCAL_PLUGIN=1` for the in-tree dev host; otherwise provide a built plugin preview through `CARE_REMOTE_URL`. It does not run against deployed instances.
-
-`tests/group-preview.spec.ts` checks the isolated visualization and ordinary answer mapping without a backend; set `VISION_PREVIEW_URL` to its dev server URL. Unit tests cover nullable/locked fields, blank versus zero, both prism axes, distinct lens notes, row reconciliation, choice validation and datetime answers. Run backend Playwright tests with `NODE_OPTIONS="--import tsx"` for schema JSON imports.
-
-## License
-
-MIT.
+For developers: [DEVELOPMENT.md](DEVELOPMENT.md) covers setup, building and styling, and [SCHEMA.md](SCHEMA.md) describes the saved data. Licensed under MIT.
