@@ -1,0 +1,14 @@
+{
+  "id": "care_vision_prescription_fe",
+  "name": "CARE Vision Prescription",
+  "description": "Vision prescription question groups for CARE questionnaires. Record spectacle and contact lens specifications for each eye with optical tables and value dials, following the FHIR R4 VisionPrescription structure.",
+  "publisher": "ohcnetwork",
+  "license": "MIT",
+  "icon": "https://care-3-1.care-vision-prescription-fe.pages.dev/icon.svg",
+  "categories": ["clinical", "ophthalmology", "questionnaire"],
+  "frontend": {
+    "url": "https://care-3-1.care-vision-prescription-fe.pages.dev/assets/remoteEntry.js",
+    "name": "care_vision_prescription_fe",
+    "plug": "care_vision_prescription_fe"
+  }
+}

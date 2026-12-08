@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 192 192" role="img" aria-label="Care vision prescription icon">
+  <rect x="8" y="8" width="176" height="176" rx="42" fill="#F2F8F4"/>
+  <rect x="9" y="9" width="174" height="174" rx="41" fill="none" stroke="#D5E8DE" stroke-width="2"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M43 96c15-23 35-35 53-35s38 12 53 35c-15 23-35 35-53 35S58 119 43 96Z" stroke="#176D64" stroke-width="9"/>
+  <circle cx="96" cy="96" r="24" fill="#B9E3D2" stroke="#176D64" stroke-width="8"/>
+  <circle cx="96" cy="96" r="8" fill="#176D64" stroke="none"/>
+  <path d="M96 26v15M96 151v15M26 96h15M151 96h15" stroke="#E18C6E" stroke-width="7"/>
+</g>
+</svg>
