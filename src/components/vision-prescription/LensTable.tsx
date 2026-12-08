@@ -107,7 +107,10 @@ export function LensTable({
 
   return (
     <div className="space-y-3">
-      <Table aria-label={t(product)} className="vision-optical-table">
+      <Table
+        aria-label={t(product)}
+        className="min-w-[760px] table-fixed [&_th]:whitespace-normal"
+      >
         <TableHeader>
           <TableRow>
             <TableHead className="w-2/5">{t("eye")}</TableHead>

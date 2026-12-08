@@ -12,7 +12,7 @@ test("record, restore, read, and print a prescription group in Care", async ({
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
   await page.goto(fixture.fillPath);
-  const question = page.locator(".vision-question");
+  const question = page.locator('[data-slot="vision-question"]');
   await expect(question).toBeVisible();
   await expect(
     question.getByRole("heading", { name: "Spectacles", exact: true }),
@@ -55,7 +55,8 @@ test("record, restore, read, and print a prescription group in Care", async ({
       name: "Spectacles, Right eye, Horizontal prism (PD) Base",
       exact: true,
     })
-    .selectOption("out");
+    .click();
+  await page.getByRole("option", { name: "Out", exact: true }).click();
   await number("Spectacles", "Right eye", "Vertical prism (PD) Amount").fill(
     "0.5",
   );
@@ -64,7 +65,8 @@ test("record, restore, read, and print a prescription group in Care", async ({
       name: "Spectacles, Right eye, Vertical prism (PD) Base",
       exact: true,
     })
-    .selectOption("up");
+    .click();
+  await page.getByRole("option", { name: "Up", exact: true }).click();
   await number("Contact lenses", "Right eye", "Power (D)").fill("-2.25");
   await question
     .getByRole("button", { name: "Contact lens details", exact: true })
@@ -77,7 +79,8 @@ test("record, restore, read, and print a prescription group in Care", async ({
       name: "Contact lenses, Right eye, Duration unit",
       exact: true,
     })
-    .selectOption("h");
+    .click();
+  await page.getByRole("option", { name: "Hours", exact: true }).click();
   await question
     .getByRole("textbox", {
       name: "Contact lenses, Right eye, Colour",
@@ -90,9 +93,8 @@ test("record, restore, read, and print a prescription group in Care", async ({
       exact: true,
     })
     .fill("Local test lens");
-  await page
-    .getByRole("combobox", { name: "Status", exact: true })
-    .selectOption("active");
+  await page.getByRole("combobox", { name: "Status", exact: true }).click();
+  await page.getByRole("option", { name: "Active", exact: true }).click();
   await page
     .getByRole("textbox", { name: "Date written", exact: true })
     .fill("2026-09-27T10:30");
@@ -251,7 +253,7 @@ test("record, restore, read, and print a prescription group in Care", async ({
 
   const responsePath = `/facility/${fixture.facilityId}/patient/${fixture.patientId}/encounter/${fixture.encounterId}/questionnaire_response/${saved.id}`;
   await page.goto(responsePath);
-  await expect(question.locator(".vision-summary")).toBeVisible();
+  await expect(question.locator('[data-slot="vision-summary"]')).toBeVisible();
   await expect(question.locator("input, textarea, select, button")).toHaveCount(
     0,
   );
@@ -259,14 +261,14 @@ test("record, restore, read, and print a prescription group in Care", async ({
   await expect(question).toContainText(note);
 
   await page.goto(`${responsePath}/print`);
-  await expect(question.locator(".vision-summary")).toBeVisible();
+  await expect(question.locator('[data-slot="vision-summary"]')).toBeVisible();
   await expect(
     page.getByText(fixture.facilityName, { exact: false }).first(),
   ).toBeVisible();
   await page.emulateMedia({ media: "print" });
   await page.evaluate(() => document.documentElement.classList.add("dark"));
   await expect(question).toHaveCSS("background-color", "rgb(255, 255, 255)");
-  await expect(question.locator(".vision-summary")).toBeVisible();
+  await expect(question.locator('[data-slot="vision-summary"]')).toBeVisible();
   await page.pdf({
     path: testInfo.outputPath("vision-prescription.pdf"),
     format: "A4",

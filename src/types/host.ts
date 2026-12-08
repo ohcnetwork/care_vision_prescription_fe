@@ -1,4 +1,4 @@
-/** Subset of the host questionnaire group contract. Keep in sync with
+/** Subset of the CARE 3.1 questionnaire group contract. Keep in sync with
  * care_fe/src/components/QuestionnaireV2/groups/registry.ts and question types. */
 import type { ComponentType } from "react";
 
@@ -91,6 +91,8 @@ export interface GroupField {
 }
 
 export interface GroupRow {
+  /** Host-owned React key; stable across edits and removals of sibling rows. */
+  key: number;
   fields: Record<string, GroupField | null>;
   onChange: (updates: Record<string, Partial<QuestionnaireResponse>>) => void;
   remove: () => void;
@@ -106,7 +108,8 @@ export interface GroupInputProps {
 }
 
 export interface RegisteredGroupDefinition {
-  type: string;
+  /** `<plugin slug>.<group name>`, lowercase letters, digits and underscores. */
+  type: `${string}.${string}`;
   label: string;
   icon?: ComponentType<{ className?: string }>;
   subjects: readonly SubjectType[];

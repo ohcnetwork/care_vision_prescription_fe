@@ -4,7 +4,7 @@ import { useState } from "react";
  * The class that scopes the plug stylesheet.
  *
  * The post-build pass in `scripts/postcss-scope-plugin.ts` puts this class in
- * front of every rule. Only elements below this class get the plug tokens.
+ * front of every rule. Only elements below this class get the plug utilities.
  */
 export const PLUG_ROOT_CLASS = "care-vision-prescription-fe";
 
@@ -14,11 +14,11 @@ let portalHost: HTMLElement | null = null;
  * Gives the element that holds portalled UI, such as a dropdown.
  *
  * Base UI sends a portal to `document.body`, which is above the plug root.
- * The plug tokens do not apply there, so a popup loses its background and its
- * text colour. This host carries the scope class, so the tokens apply again.
- * The host stays outside the form, so a table with a scrollbar cannot clip a
- * popup. Theme rules such as `.dark .care-vision-prescription-fe` still match,
- * because the host is below the `<html>` element that holds the theme class.
+ * The scoped plug utilities do not apply there, so a popup loses its
+ * background and its text colour. This host carries the scope class, so the
+ * utilities apply again. The host stays outside the form, so a table with a
+ * scrollbar cannot clip a popup. CARE's theme classes (`.dark`, `[data-theme]`)
+ * still apply, because the host is below the `<html>` element that holds them.
  */
 export function getPortalContainer(): HTMLElement | undefined {
   if (typeof document === "undefined") return undefined;

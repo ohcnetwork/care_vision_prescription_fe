@@ -8,16 +8,15 @@ test("vision group writes ordinary answers and renders them read-only", async ({
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(url!);
-  await page
-    .getByRole("combobox", { name: "Status", exact: true })
-    .selectOption("active");
+  await page.getByRole("combobox", { name: "Status", exact: true }).click();
+  await page.getByRole("option", { name: "Active", exact: true }).click();
   await page
     .getByLabel("Date written", { exact: true })
     .fill("2026-09-27T10:30");
   await expect(page.getByLabel("Date written", { exact: true })).toHaveValue(
     "2026-09-27T10:30",
   );
-  const question = page.locator(".vision-question");
+  const question = page.locator('[data-slot="vision-question"]');
   const sphere = question.getByRole("textbox", {
     name: "Spectacles, Right eye, Sphere (D)",
     exact: true,
@@ -52,7 +51,8 @@ test("vision group writes ordinary answers and renders them read-only", async ({
       name: "Spectacles, Right eye, Horizontal prism (PD) Base",
       exact: true,
     })
-    .selectOption("out");
+    .click();
+  await page.getByRole("option", { name: "Out", exact: true }).click();
   await question
     .getByRole("textbox", {
       name: "Spectacles, Right eye, Lens note",
@@ -85,7 +85,7 @@ test("vision group writes ordinary answers and renders them read-only", async ({
   await page
     .getByRole("button", { name: "Read-only view", exact: true })
     .click();
-  await expect(question.locator(".vision-summary")).toBeVisible();
+  await expect(question.locator('[data-slot="vision-summary"]')).toBeVisible();
   await expect(question.locator("input, select, textarea")).toHaveCount(0);
   await expect(question).toContainText("+0.00");
   await expect(question).toContainText("1.5 Out");

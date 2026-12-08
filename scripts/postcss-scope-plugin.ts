@@ -1,12 +1,21 @@
 /**
- * Adapted from care_dental_fe/scripts/postcss-scope-plugin.ts.
- * Scope after Tailwind generates CSS. css.postcss cannot see that output.
+ * Scopes the built stylesheet to the plug's root class.
+ *
+ * The remote's CSS is injected into the CARE page, which is itself a Tailwind
+ * app with the same utility class names. Two utility sheets in one document
+ * cannot coexist unscoped: whichever loads later wins for every shared class,
+ * so a plain `.hidden` from this sheet would beat the host's `md:flex` and
+ * collapse the host's responsive layout. Nesting every selector under the
+ * root class keeps these rules inside the plug, and gives them the specificity
+ * to beat the host's same-named utilities there, whatever the load order.
+ *
+ * Runs on the emitted CSS asset: `css.postcss` runs before Tailwind and cannot
+ * see the generated utilities. Adapted from care_vision_prescription_fe.
  */
 import type { AtRule, Plugin as PostcssPlugin, Root, Rule } from "postcss";
 import selectorParser from "postcss-selector-parser";
 import type { Plugin } from "vite";
 
-export const CONTAINER = ".care-vision-prescription-fe";
 const ROOT_LIKE = /^(?::root|:host(?:\([^)]*\))?|html|body)$/;
 const THEME_STATE =
   /^(?:\.dark|\.high-contrast|\[data-theme=[^\]]*\]|:not\([^)]*\))+$/;
@@ -20,23 +29,23 @@ const OPAQUE_AT_RULES = new Set([
   "font-palette-values",
 ]);
 
-function scopeSelector(selector: string): string {
+function scopeSelector(container: string, selector: string): string {
   const parts: string[] = [];
   selectorParser((root) => {
     root.each((part) => {
       const trimmed = part.toString().trim();
       if (ROOT_LIKE.test(trimmed)) {
-        parts.push(CONTAINER);
+        parts.push(container);
         return;
       }
       const theme = trimmed.replace(/^(?::root|:host|html|body)(?=[.[:])/, "");
       if (THEME_STATE.test(theme)) {
-        parts.push(`${theme} ${CONTAINER}`, `${CONTAINER}${theme}`);
+        parts.push(`${theme} ${container}`, `${container}${theme}`);
         return;
       }
       if (
         part.nodes.some(
-          (node) => node.type === "class" && `.${node.value}` === CONTAINER,
+          (node) => node.type === "class" && `.${node.value}` === container,
         )
       ) {
         parts.push(trimmed);
@@ -46,9 +55,9 @@ function scopeSelector(selector: string): string {
         /^(?::root|:host(?:\([^)]*\))?|html|body)([.#[:].*)$/,
       );
       parts.push(
-        compound ? `${CONTAINER}${compound[1]}` : `${CONTAINER} ${trimmed}`,
+        compound ? `${container}${compound[1]}` : `${container} ${trimmed}`,
       );
-      // The form root also carries utility classes.
+      // The plug's root element carries utility classes too.
       const relation = part.nodes.find((node) => node.type === "combinator");
       if (
         !compound &&
@@ -56,7 +65,7 @@ function scopeSelector(selector: string): string {
         (!relation || ["", ">"].includes(relation.value.trim()))
       ) {
         const self = part.clone();
-        self.prepend(selectorParser.className({ value: CONTAINER.slice(1) }));
+        self.prepend(selectorParser.className({ value: container.slice(1) }));
         parts.push(self.toString().trim());
       }
     });
@@ -79,44 +88,32 @@ function hasScopedParent(rule: Rule): boolean {
   return false;
 }
 
-const scopePlugin: PostcssPlugin = {
-  postcssPlugin: "care-vision-prescription-scope",
-  Once(root) {
-    root.walkRules((rule) => {
-      // Nested selectors inherit the scope from their parent rule.
-      if (!hasScopedParent(rule)) {
-        rule.selector = scopeSelector(rule.selector);
-        if (rule.selector === CONTAINER) {
-          for (const property of [
-            "font-family",
-            "font-feature-settings",
-            "font-variation-settings",
-          ]) {
-            rule.walkDecls(property, (declaration) => {
-              declaration.value = "inherit";
-            });
-          }
-        }
-      }
-    });
-  },
-};
-
-export default scopePlugin;
-
-export function scopeTailwindOutput(): Plugin {
+export function scopePlugin(container: string): PostcssPlugin {
   return {
-    name: "care-vision-prescription-scope-css",
+    postcssPlugin: "care-plug-scope",
+    Once(root) {
+      root.walkRules((rule) => {
+        // Nested selectors inherit the scope from their parent rule.
+        if (!hasScopedParent(rule)) {
+          rule.selector = scopeSelector(container, rule.selector);
+        }
+      });
+    },
+  };
+}
+
+/** Vite plugin: scope every emitted CSS asset under `container`. */
+export function scopeTailwindOutput(container: string): Plugin {
+  return {
+    name: "care-plug-scope-css",
     enforce: "post",
     async generateBundle(_options, bundle) {
       const postcss = (await import("postcss")).default;
       for (const [fileName, asset] of Object.entries(bundle)) {
         if (asset.type !== "asset" || !fileName.endsWith(".css")) continue;
-        const result = await postcss([scopePlugin]).process(
+        const result = await postcss([scopePlugin(container)]).process(
           String(asset.source),
-          {
-            from: fileName,
-          },
+          { from: fileName },
         );
         asset.source = result.css;
       }

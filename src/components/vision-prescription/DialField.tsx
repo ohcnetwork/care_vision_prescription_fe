@@ -152,7 +152,7 @@ export function DialField({
               initialFocus={false}
               finalFocus={false}
               aria-label={t("dial_label", { field: label })}
-              className="vision-dial w-72 origin-(--transform-origin) rounded-md bg-popover p-3 text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 outline-none data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2"
+              className="vision-dial w-72 origin-(--transform-origin) rounded-md bg-popover p-3 text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95"
             >
               <ValueDial
                 kind={kind}
@@ -164,7 +164,10 @@ export function DialField({
           </Popover.Positioner>
         </Popover.Portal>
       </Popover.Root>
-      <div className="vision-field-message" id={`${id}-error`}>
+      <div
+        className="min-h-8 pt-1 text-[0.6875rem]/4 whitespace-normal text-destructive"
+        id={`${id}-error`}
+      >
         {error}
       </div>
     </div>

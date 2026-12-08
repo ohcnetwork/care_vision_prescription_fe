@@ -1,14 +1,20 @@
 import { useId } from "react";
 
 import { useTranslation } from "../../hooks/useTranslation";
-import { STATUSES } from "../../lib/constants";
+import { STATUSES, UNSET } from "../../lib/constants";
 import { fieldValue, groupUpdates } from "../../lib/group";
 import { PLUG_ROOT_CLASS } from "../../lib/plug-root";
 import { localDate } from "../../lib/prescription";
 import type { GroupInputProps } from "../../types/host";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
-import { NativeSelect, NativeSelectOption } from "../ui/native-select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 
 export default function PrescriptionDetailsInput({
   fields,
@@ -48,23 +54,24 @@ export default function PrescriptionDetailsInput({
                   : value || t("not_recorded")}
               </p>
             ) : key === "status" ? (
-              <NativeSelect
-                id={`${id}-${key}`}
-                value={value}
-                aria-invalid={!!error}
-                onChange={(event) => change(event.target.value)}
+              <Select
+                value={value || UNSET}
+                onValueChange={(next) => change(next === UNSET ? "" : next)}
               >
-                <NativeSelectOption value="">
-                  {t("not_recorded")}
-                </NativeSelectOption>
-                {field.question.answer_option?.map(({ value }) => (
-                  <NativeSelectOption key={value} value={value}>
-                    {STATUSES.includes(value as (typeof STATUSES)[number])
-                      ? t(value as (typeof STATUSES)[number])
-                      : value}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
+                <SelectTrigger id={`${id}-${key}`} aria-invalid={!!error}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={UNSET}>{t("not_recorded")}</SelectItem>
+                  {field.question.answer_option?.map(({ value }) => (
+                    <SelectItem key={value} value={value}>
+                      {STATUSES.includes(value as (typeof STATUSES)[number])
+                        ? t(value as (typeof STATUSES)[number])
+                        : value}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             ) : (
               <Input
                 id={`${id}-${key}`}

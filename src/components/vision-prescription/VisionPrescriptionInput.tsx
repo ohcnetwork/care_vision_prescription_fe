@@ -27,7 +27,6 @@ import { Textarea } from "../ui/textarea";
 import { ContactDetails } from "./ContactDetails";
 import { LensTable } from "./LensTable";
 import { PrescriptionSummary } from "./PrescriptionSummary";
-import "./prescription.css";
 
 export default function VisionPrescriptionInput(props: GroupInputProps) {
   const { question, fields, rows, disabled } = props;
@@ -85,7 +84,7 @@ export default function VisionPrescriptionInput(props: GroupInputProps) {
   };
 
   const clearControl = (
-    <div className="vision-controls space-y-2">
+    <div className="space-y-2 print:hidden">
       <Button
         type="button"
         variant="ghost"
@@ -122,7 +121,8 @@ export default function VisionPrescriptionInput(props: GroupInputProps) {
 
   return (
     <div
-      className={`${PLUG_ROOT_CLASS} vision-question min-w-0 space-y-4 rounded-lg border bg-card p-4 text-card-foreground`}
+      data-slot="vision-question"
+      className={`${PLUG_ROOT_CLASS} min-w-0 space-y-4 rounded-lg border bg-card p-4 text-card-foreground print:border-0 print:bg-white print:p-0 print:text-[10pt] print:scheme-light`}
     >
       {unavailable && !disabled && <p role="alert">{t("group_unavailable")}</p>}
       {stored.kind === "invalid" ? (

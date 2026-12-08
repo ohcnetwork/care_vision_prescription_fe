@@ -2,7 +2,12 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { useId, useState } from "react";
 
 import { useTranslation } from "../../hooks/useTranslation";
-import { DURATION_LABELS, DURATION_UNITS, EYES } from "../../lib/constants";
+import {
+  DURATION_LABELS,
+  DURATION_UNITS,
+  EYES,
+  UNSET,
+} from "../../lib/constants";
 import {
   type VisionPrescription,
   getLens,
@@ -14,7 +19,13 @@ import { kindForField } from "../../lib/suggest";
 import { fieldKey } from "../../lib/validate";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { NativeSelect, NativeSelectOption } from "../ui/native-select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 import {
   Table,
   TableBody,
@@ -99,7 +110,10 @@ function DetailTable({
   const { t } = useTranslation();
 
   return (
-    <Table aria-label={t("contact_details")} className="vision-contact-table">
+    <Table
+      aria-label={t("contact_details")}
+      className="min-w-[760px] table-fixed [&_th]:whitespace-normal"
+    >
       <TableHeader>
         <TableRow>
           <TableHead className="w-20">{t("eye")}</TableHead>
@@ -179,29 +193,31 @@ function DetailTable({
                       error={errorFor(durationKey)}
                     />
                   </div>
-                  <NativeSelect
-                    aria-label={label(t("duration_unit"))}
-                    value={lens.duration?.code ?? ""}
-                    className="h-9"
-                    onChange={(event) => {
-                      const code = DURATION_UNITS.find(
-                        (unit) => unit === event.target.value,
-                      );
+                  <Select
+                    value={lens.duration?.code ?? UNSET}
+                    onValueChange={(next) => {
+                      const code = DURATION_UNITS.find((unit) => unit === next);
                       onUpdate("contact", eye, (current) =>
                         setDuration(current, current.duration?.value, code),
                       );
                       onTouched(durationKey);
                     }}
                   >
-                    <NativeSelectOption value="">
-                      {t("select_unit")}
-                    </NativeSelectOption>
-                    {DURATION_UNITS.map((unit) => (
-                      <NativeSelectOption key={unit} value={unit}>
-                        {t(DURATION_LABELS[unit])}
-                      </NativeSelectOption>
-                    ))}
-                  </NativeSelect>
+                    <SelectTrigger
+                      aria-label={label(t("duration_unit"))}
+                      className="h-9"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={UNSET}>{t("select_unit")}</SelectItem>
+                      {DURATION_UNITS.map((unit) => (
+                        <SelectItem key={unit} value={unit}>
+                          {t(DURATION_LABELS[unit])}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </TableCell>
               {(["color", "brand"] as const).map((field) => (

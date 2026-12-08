@@ -19,18 +19,15 @@ export default defineConfig(({ command }) => ({
       exposes: {
         "./manifest": "./src/manifest.tsx",
       },
-      shared: [
-        "react",
-        "react-dom",
-        "react-dom/client",
-        "react-i18next",
-        "i18next",
-        "@tanstack/react-query",
-      ],
+      // Every CARE singleton this plug imports. A missing entry bundles a
+      // second copy and breaks React hooks at run time.
+      shared: ["react", "react-dom", "react-i18next", "i18next"],
     }),
     tailwindcss(),
     react(),
-    ...(command === "build" ? [scopeTailwindOutput()] : []),
+    ...(command === "build"
+      ? [scopeTailwindOutput(".care-vision-prescription-fe")]
+      : []),
   ],
   build: {
     target: "es2022",

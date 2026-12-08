@@ -68,7 +68,7 @@ function Meridian({ angle, dashed }: { angle: number; dashed?: boolean }) {
       y1={from.y}
       x2={to.x}
       y2={to.y}
-      stroke="var(--vision-axis)"
+      stroke="var(--primary)"
       strokeWidth={dashed ? 1 : 2}
       strokeDasharray={dashed ? "2 2" : undefined}
       strokeLinecap="round"
@@ -142,9 +142,9 @@ export function LensMiniGlyph({ lens, product, eye }: LensMiniGlyphProps) {
       {hasAdd && (
         <path
           d={`M ${format({ x: CENTER - segmentHalf, y: segmentY })} A ${RADIUS} ${RADIUS} 0 0 0 ${format({ x: CENTER + segmentHalf, y: segmentY })} Z`}
-          fill="var(--vision-axis)"
+          fill="var(--primary)"
           fillOpacity={0.18}
-          stroke="var(--vision-axis)"
+          stroke="var(--primary)"
           strokeWidth={1}
         />
       )}
@@ -157,19 +157,19 @@ export function LensMiniGlyph({ lens, product, eye }: LensMiniGlyphProps) {
         const back = { x: tip.x - direction.x * 5, y: tip.y - direction.y * 5 };
         const side = { x: -direction.y * 3, y: direction.x * 3 };
         return (
-          <g key={prism.base}>
+          <g key={prism.base} className="text-orange-600 dark:text-orange-400">
             <line
               x1={CENTER}
               y1={CENTER}
               x2={back.x}
               y2={back.y}
-              stroke="var(--vision-prism)"
+              stroke="currentColor"
               strokeWidth={2}
               strokeLinecap="round"
             />
             <polygon
               points={`${format(tip)} ${format({ x: back.x + side.x, y: back.y + side.y })} ${format({ x: back.x - side.x, y: back.y - side.y })}`}
-              fill="var(--vision-prism)"
+              fill="currentColor"
             />
           </g>
         );

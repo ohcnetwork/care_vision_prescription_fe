@@ -1,4 +1,5 @@
-// Adapted from care-plug-engineering/scripts/check-single-react.mjs.
+// Fails the build when a plug chunk calls hooks on a bundled copy of React
+// instead of the federation-shared one ("Invalid hook call" in CARE).
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,7 +26,9 @@ if (leaks.length) {
   for (const { file, hooks } of leaks) {
     console.error(`  ${file}: ${hooks.join(", ")}`);
   }
-  console.error("Check the ESM shim aliases in vite.config.mts.");
+  console.error(
+    "Check the use-sync-external-store shim aliases in vite.config.ts.",
+  );
   process.exit(1);
 }
 console.log("OK: plug chunks use the federation-shared React.");

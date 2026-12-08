@@ -14,6 +14,8 @@ export const STATUSES = [
 ] as const;
 export const PRISM_BASES = ["in", "out", "up", "down"] as const;
 export const DURATION_UNITS = ["h", "d", "wk", "mo"] as const;
+/** The Select value of the empty choice, which clears the answer. */
+export const UNSET = "__unset__";
 
 export const DURATION_LABELS = {
   h: "hours",

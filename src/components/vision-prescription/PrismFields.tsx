@@ -2,7 +2,7 @@ import { X } from "lucide-react";
 import { useId } from "react";
 
 import { useTranslation } from "../../hooks/useTranslation";
-import { EYES, PRISM_BASES } from "../../lib/constants";
+import { EYES, PRISM_BASES, UNSET } from "../../lib/constants";
 import {
   type Eye,
   type LensSpecification,
@@ -16,7 +16,13 @@ import {
 } from "../../lib/prescription";
 import { fieldKey } from "../../lib/validate";
 import { Button } from "../ui/button";
-import { NativeSelect, NativeSelectOption } from "../ui/native-select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 import {
   Table,
   TableBody,
@@ -122,39 +128,45 @@ export function PrismFields({
                           />
                         </div>
                         <div className="min-w-24 flex-1">
-                          <NativeSelect
-                            id={baseId}
-                            aria-label={label(
-                              `${t(`prism_${plane}`)} ${t("prism_base")}`,
-                            )}
-                            aria-invalid={!!baseError}
-                            aria-describedby={
-                              baseError ? `${baseId}-error` : undefined
-                            }
-                            value={prism?.base ?? ""}
-                            onChange={(event) => {
+                          <Select
+                            value={prism?.base ?? UNSET}
+                            onValueChange={(next) => {
                               const base = PRISM_BASES.find(
-                                (value) => value === event.target.value,
+                                (value) => value === next,
                               );
                               update((current) =>
                                 setPrism(current, plane, { base }),
                               );
                               onTouched(baseKey);
                             }}
-                            className="h-9 w-full text-sm"
                           >
-                            <NativeSelectOption value="">
-                              {t("select_base")}
-                            </NativeSelectOption>
-                            {BASES[plane].map((base) => (
-                              <NativeSelectOption key={base} value={base}>
-                                {t(base)}
-                              </NativeSelectOption>
-                            ))}
-                          </NativeSelect>
+                            <SelectTrigger
+                              id={baseId}
+                              aria-label={label(
+                                `${t(`prism_${plane}`)} ${t("prism_base")}`,
+                              )}
+                              aria-invalid={!!baseError}
+                              aria-describedby={
+                                baseError ? `${baseId}-error` : undefined
+                              }
+                              className="h-9 w-full"
+                            >
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value={UNSET}>
+                                {t("select_base")}
+                              </SelectItem>
+                              {BASES[plane].map((base) => (
+                                <SelectItem key={base} value={base}>
+                                  {t(base)}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                           <div
                             id={`${baseId}-error`}
-                            className="vision-field-message"
+                            className="min-h-8 pt-1 text-[0.6875rem]/4 whitespace-normal text-destructive"
                           >
                             {baseError}
                           </div>

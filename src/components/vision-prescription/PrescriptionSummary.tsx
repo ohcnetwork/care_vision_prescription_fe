@@ -19,6 +19,9 @@ import {
   TableRow,
 } from "../ui/table";
 
+const SUMMARY_TABLE =
+  "min-w-[620px] [&_th]:p-2 [&_th]:whitespace-normal print:min-w-0 print:table-fixed print:text-[9pt] print:[&_td]:p-[0.35rem] print:[&_td]:wrap-anywhere print:[&_th]:p-[0.35rem] print:[&_th]:wrap-anywhere print:[&_tr]:break-inside-avoid print:[&_tr]:break-after-avoid";
+
 interface PrescriptionSummaryProps {
   prescription: VisionPrescription;
   note?: string;
@@ -48,7 +51,8 @@ export function PrescriptionSummary({
 
   return (
     <div
-      className="vision-summary space-y-4"
+      data-slot="vision-summary"
+      className="space-y-4 print:**:data-[slot=table-container]:overflow-visible"
       data-prescription-status={prescription.status}
     >
       {showStatus && (
@@ -85,8 +89,10 @@ export function PrescriptionSummary({
         ),
       ).map((product) => (
         <section key={product} className="space-y-2">
-          <h4 className="text-sm font-semibold">{t(product)}</h4>
-          <Table aria-label={t(product)} className="vision-summary-table">
+          <h4 className="text-sm font-semibold print:break-inside-avoid print:break-after-avoid">
+            {t(product)}
+          </h4>
+          <Table aria-label={t(product)} className={SUMMARY_TABLE}>
             <TableHeader>
               <TableRow>
                 <TableHead>{t("eye")}</TableHead>
@@ -144,10 +150,7 @@ export function PrescriptionSummary({
             </TableBody>
           </Table>
           {product === "contact" && (
-            <Table
-              aria-label={t("contact_details")}
-              className="vision-summary-table"
-            >
+            <Table aria-label={t("contact_details")} className={SUMMARY_TABLE}>
               <TableHeader>
                 <TableRow>
                   <TableHead>{t("eye")}</TableHead>

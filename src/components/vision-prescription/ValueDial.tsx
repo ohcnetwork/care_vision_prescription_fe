@@ -309,13 +309,13 @@ function TapeScrubber({
           x2={TAPE_WIDTH / 2}
           y1={4}
           y2={34}
-          stroke="var(--vision-axis)"
+          stroke="var(--primary)"
           strokeWidth={2}
           strokeLinecap="round"
         />
         <polygon
           points={`${TAPE_WIDTH / 2 - 5},0 ${TAPE_WIDTH / 2 + 5},0 ${TAPE_WIDTH / 2},6`}
-          fill="var(--vision-axis)"
+          fill="var(--primary)"
         />
       </g>
     </svg>
@@ -456,22 +456,17 @@ function AxisProtractor({
         y1={inner.y}
         x2={handle.x}
         y2={handle.y}
-        stroke="var(--vision-axis)"
+        stroke="var(--primary)"
         strokeWidth={2.5}
         strokeLinecap="round"
       />
-      <circle
-        cx={ARC_CENTER.x}
-        cy={ARC_CENTER.y}
-        r={3}
-        fill="var(--vision-axis)"
-      />
+      <circle cx={ARC_CENTER.x} cy={ARC_CENTER.y} r={3} fill="var(--primary)" />
       <circle
         cx={handle.x}
         cy={handle.y}
         r={8}
         fill="var(--card)"
-        stroke="var(--vision-axis)"
+        stroke="var(--primary)"
         strokeWidth={2.5}
       />
     </svg>

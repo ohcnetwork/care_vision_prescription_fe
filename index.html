@@ -4,6 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Vision Prescription</title>
+    <!-- Fix Tailwind's cascade-layer order before any stylesheet loads. The
+         plug's own sheet declares only theme and utilities; without this the
+         harness sheet's preflight (base) would be ordered after utilities. -->
+    <style>
+      @layer properties, theme, base, components, utilities;
+    </style>
   </head>
   <body>
     <div id="root"></div>

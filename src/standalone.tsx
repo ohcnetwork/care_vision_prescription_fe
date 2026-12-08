@@ -22,6 +22,7 @@ import {
 } from "./lib/group";
 import { PLUG_ROOT_CLASS } from "./lib/plug-root";
 import { type VisionPrescription, newPrescription } from "./lib/prescription";
+import "./style/preview.css";
 import type {
   GroupField,
   GroupQuestionDefinition,
@@ -192,7 +193,8 @@ function Standalone() {
           <VisionPrescriptionInput
             question={question}
             fields={fields}
-            rows={answers.map((row) => ({
+            rows={answers.map((row, index) => ({
+              key: index,
               fields: row,
               onChange: (updates) =>
                 setAnswers((current) =>

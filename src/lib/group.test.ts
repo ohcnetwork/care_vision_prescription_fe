@@ -54,6 +54,7 @@ function apply(
   }
 }
 function host(): GroupInputProps {
+  let key = 0;
   const props: GroupInputProps = {
     question: {
       id: "vision",
@@ -71,6 +72,7 @@ function host(): GroupInputProps {
       const fields = bindings();
       apply(fields, updates);
       const row = {
+        key: key++,
         fields,
         onChange: (updates: ReturnType<typeof groupUpdates>) =>
           apply(fields, updates),
